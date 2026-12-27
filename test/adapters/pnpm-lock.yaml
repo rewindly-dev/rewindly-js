@@ -12,8 +12,8 @@ importers:
         specifier: 6.19.3
         version: 6.19.3(prisma@6.19.3)
       drizzle-orm:
-        specifier: 0.44.7
-        version: 0.44.7(@prisma/client@6.19.3(prisma@6.19.3))(mysql2@3.24.5(@types/node@26.6.12))(pg@8.23.1)(prisma@6.19.3)
+        specifier: 0.45.4
+        version: 0.45.4(@prisma/client@6.19.3(prisma@6.19.3))(mysql2@3.24.5(@types/node@26.6.12))(pg@8.23.1)(prisma@6.19.3)
       jest:
         specifier: 29.7.0
         version: 29.7.0(@types/node@26.6.12)
@@ -468,6 +468,11 @@ packages:
     cpu: [arm64]
     os: [android]
 
+  '@rollup/rollup-android-x64@4.70.0':
+    resolution: {integrity: sha512-IJVRwPMkfyV3FNJb0jTviIj1sZA0HNdiTbJ6I/g14vz6k614LveYqa2w/4DYEm7uBxhjNcHRc3eahUAkj2EiHA==}
+    cpu: [x64]
+    os: [android]
+
   '@rollup/rollup-darwin-arm64@4.70.0':
     resolution: {integrity: sha512-/8jE9aOrnKICUKETafMILaZAlwUVCrBzjpBQdyAnvc8iqq+u/OEtb4MAOImvbWX6d8sa+DZmXcvCKFdaJC2Fww==}
     cpu: [arm64]
@@ -518,11 +523,23 @@ packages:
     os: [linux]
     libc: [glibc]
 
+  '@rollup/rollup-linux-loong64-musl@4.70.0':
+    resolution: {integrity: sha512-/zyplj03tx4fz2zye0Kmw9KZDxq10+FvKPlP569atCsuZNIK5/bIPykMrM9uloKUn7p3dyN1uuS9ueKCDWEIIA==}
+    cpu: [loong64]
+    os: [linux]
+    libc: [musl]
+
   '@rollup/rollup-linux-ppc64-gnu@4.70.0':
     resolution: {integrity: sha512-3ECWsI+zNZaykmQfTJwd2ZbcWIFAPTtmts3c7s5+hqczNPWNXHtKSF2TCTFE9sORLNlxBbeSeRIBbnfhwnHBJg==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
+
+  '@rollup/rollup-linux-ppc64-musl@4.70.0':
+    resolution: {integrity: sha512-NY+SkpO1Pzyp78DFLoYie/IyuLlCBF9aQfY2rJ07ldPnKwUZKpgq8zDWc+XyPr+PIisH+ba9alDyrnRdp8tx4g==}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [musl]
 
   '@rollup/rollup-linux-riscv64-gnu@4.70.0':
     resolution: {integrity: sha512-ytPIUbObMZhb2SfWDe0zHw21UeGDQZKmcwi8/VjkSlMC1ZfGAcFbF+J6NuwzbA1iSlrzphqtoFxjvwQju8evNA==}
@@ -553,6 +570,11 @@ packages:
     cpu: [x64]
     os: [linux]
     libc: [musl]
+
+  '@rollup/rollup-openbsd-x64@4.70.0':
+    resolution: {integrity: sha512-f/xN0d7KOwybHd+LJ7lABmQJj8K3TMYe84abAtFedKU4zEf4YKtTfmvoXoBdj0mUJNg8B4WAz5XFwHTMYxiP0Q==}
+    cpu: [x64]
+    os: [openbsd]
 
   '@rollup/rollup-openharmony-arm64@4.70.0':
     resolution: {integrity: sha512-74mlWwqMAGL81DC4LpJXt4SEpl0HifPrc73Y/b20j6/c6bBtWTTYhQpFOWHblMdHltatRa6SybkngA9zTVg2wA==}
@@ -904,8 +926,8 @@ packages:
     resolution: {integrity: sha512-7lAK2A0b3zZr3UC5aE69CPdCFR4RHW1o2Dr74TqFykxkUCBXSRJum/yPc7g8zRHJqWKomPLHwFLLoUnn8PXXRg==}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
-  drizzle-orm@0.44.7:
-    resolution: {integrity: sha512-quIpnYznjU9lHshEOAYLoZ9s3jweleHlZIAWR/jX9gAWNg/JhQ1wj0KGRf7/Zm+obRrYd9GjPVJg790QY9N5AQ==}
+  drizzle-orm@0.45.4:
+    resolution: {integrity: sha512-NiM1YZpJ2UxyeE67DpDDZ+Tsw4YLX3trSlkNT7Tm9eKoUNb1LvaAaQzXgYQsWs+AQ9TUmmwMmBOCXuqqxUWKKQ==}
     peerDependencies:
       '@aws-sdk/client-rds-data': '>=3'
       '@cloudflare/workers-types': '>=4'
@@ -913,6 +935,7 @@ packages:
       '@libsql/client': '>=0.10.0'
       '@libsql/client-wasm': '>=0.10.0'
       '@neondatabase/serverless': '>=0.10.0'
+      '@netlify/db': '>=0.4.0'
       '@op-engineering/op-sqlite': '>=2'
       '@opentelemetry/api': ^1.4.1
       '@planetscale/database': '>=1.13'
@@ -948,6 +971,8 @@ packages:
       '@libsql/client-wasm':
         optional: true
       '@neondatabase/serverless':
+        optional: true
+      '@netlify/db':
         optional: true
       '@op-engineering/op-sqlite':
         optional: true
@@ -2468,6 +2493,9 @@ snapshots:
   '@rollup/rollup-android-arm64@4.70.0':
     optional: true
 
+  '@rollup/rollup-android-x64@4.70.0':
+    optional: true
+
   '@rollup/rollup-darwin-arm64@4.70.0':
     optional: true
 
@@ -2495,7 +2523,13 @@ snapshots:
   '@rollup/rollup-linux-loong64-gnu@4.70.0':
     optional: true
 
+  '@rollup/rollup-linux-loong64-musl@4.70.0':
+    optional: true
+
   '@rollup/rollup-linux-ppc64-gnu@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-ppc64-musl@4.70.0':
     optional: true
 
   '@rollup/rollup-linux-riscv64-gnu@4.70.0':
@@ -2511,6 +2545,9 @@ snapshots:
     optional: true
 
   '@rollup/rollup-linux-x64-musl@4.70.0':
+    optional: true
+
+  '@rollup/rollup-openbsd-x64@4.70.0':
     optional: true
 
   '@rollup/rollup-openharmony-arm64@4.70.0':
@@ -2871,7 +2908,7 @@ snapshots:
 
   dottie@2.0.7: {}
 
-  drizzle-orm@0.44.7(@prisma/client@6.19.3(prisma@6.19.3))(mysql2@3.24.5(@types/node@26.6.12))(pg@8.23.1)(prisma@6.19.3):
+  drizzle-orm@0.45.4(@prisma/client@6.19.3(prisma@6.19.3))(mysql2@3.24.5(@types/node@26.6.12))(pg@8.23.1)(prisma@6.19.3):
     optionalDependencies:
       '@prisma/client': 6.19.3(prisma@6.19.3)
       mysql2: 3.24.5(@types/node@26.6.12)
@@ -3691,6 +3728,7 @@ snapshots:
     optionalDependencies:
       '@rollup/rollup-android-arm-eabi': 4.70.0
       '@rollup/rollup-android-arm64': 4.70.0
+      '@rollup/rollup-android-x64': 4.70.0
       '@rollup/rollup-darwin-arm64': 4.70.0
       '@rollup/rollup-darwin-x64': 4.70.0
       '@rollup/rollup-freebsd-arm64': 4.70.0
@@ -3700,12 +3738,15 @@ snapshots:
       '@rollup/rollup-linux-arm64-gnu': 4.70.0
       '@rollup/rollup-linux-arm64-musl': 4.70.0
       '@rollup/rollup-linux-loong64-gnu': 4.70.0
+      '@rollup/rollup-linux-loong64-musl': 4.70.0
       '@rollup/rollup-linux-ppc64-gnu': 4.70.0
+      '@rollup/rollup-linux-ppc64-musl': 4.70.0
       '@rollup/rollup-linux-riscv64-gnu': 4.70.0
       '@rollup/rollup-linux-riscv64-musl': 4.70.0
       '@rollup/rollup-linux-s390x-gnu': 4.70.0
       '@rollup/rollup-linux-x64-gnu': 4.70.0
       '@rollup/rollup-linux-x64-musl': 4.70.0
+      '@rollup/rollup-openbsd-x64': 4.70.0
       '@rollup/rollup-openharmony-arm64': 4.70.0
       '@rollup/rollup-win32-arm64-msvc': 4.70.0
       '@rollup/rollup-win32-ia32-msvc': 4.70.0

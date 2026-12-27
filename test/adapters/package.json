@@ -3,7 +3,7 @@
   "private": true,
   "devDependencies": {
     "@prisma/client": "6.19.3",
-    "drizzle-orm": "0.44.7",
+    "drizzle-orm": "0.45.4",
     "jest": "29.7.0",
     "mysql2": "3.24.5",
     "pg": "8.23.1",
