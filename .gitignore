@@ -1,0 +1,11 @@
+node_modules/
+/dist/
+/coverage/
+/.ci-core/
+/ci-artifacts/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.tgz
+*.log

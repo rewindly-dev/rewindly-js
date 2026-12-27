@@ -1,0 +1,163 @@
+name: Build npm package
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 9
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Check release tag
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Verify all pinned daemon binaries
+        run: node scripts/prepare-core.mjs
+      - run: node --test test/sqlite-integration.mjs
+      - run: pnpm exec vitest run --config test/vitest.sqlite.config.mjs
+      - run: node scripts/package-smoke.mjs --release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client
+          retention-days: 7
+          path: rewindly-[0-9]*.tgz
+          if-no-files-found: error
+
+  integration:
+    name: MySQL and PostgreSQL integration (Node 22)
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      REWINDLYD_PATH: .ci-core/rewindlyd-linux-x86_64
+      REWINDLY_CI_LOG_DIR: ci-artifacts
+      REWINDLY_CI_MYSQL_ADMIN_DSN: mysql://root:rewindly-ci-admin@127.0.0.1:3306/mysql
+      REWINDLY_CI_POSTGRES_ADMIN_DSN: postgres://postgres:rewindly-ci-admin@127.0.0.1:5432/postgres
+      REWINDLY_TEST_MYSQL_DSN: mysql://rewindly_js_test_runner:rewindly-ci-test@127.0.0.1:3306/rewindly_js_test_worker_0
+      REWINDLY_TEST_MYSQL_WORKER_DSN: mysql://rewindly_js_test_runner:rewindly-ci-test@127.0.0.1:3306/rewindly_js_test_worker_1
+      REWINDLY_TEST_POSTGRES_DSN: postgres://rewindly_js_test_runner:rewindly-ci-test@127.0.0.1:5432/rewindly_js_test_worker_0
+      REWINDLY_TEST_POSTGRES_WORKER_DSN: postgres://rewindly_js_test_runner:rewindly-ci-test@127.0.0.1:5432/rewindly_js_test_worker_1
+      RUST_BACKTRACE: 1
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: rewindly-ci-admin
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysql --protocol=TCP -h127.0.0.1 -uroot -prewindly-ci-admin -e 'SELECT 1'"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+          --health-start-period=30s
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: rewindly-ci-admin
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -h127.0.0.1 -Upostgres -dpostgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify pinned Linux daemon
+        run: |
+          mkdir -p "$REWINDLY_CI_LOG_DIR"
+          node scripts/prepare-core.mjs --ci-linux-x64 | tee "$REWINDLY_CI_LOG_DIR/core-version.txt"
+        shell: bash
+
+      - name: Build the JavaScript client
+        run: pnpm build
+
+      - name: Provision two dedicated databases per engine
+        id: provision
+        run: node scripts/ci-integration.mjs --provision
+
+      - name: Run all driver integration scenarios without skips
+        run: node scripts/ci-integration.mjs
+
+      - name: Verify worker isolation and baseline restoration on both engines
+        env:
+          REWINDLY_TEST_MYSQL_ADMIN_DSN: ${{ env.REWINDLY_CI_MYSQL_ADMIN_DSN }}
+          REWINDLY_TEST_POSTGRES_ADMIN_DSN: ${{ env.REWINDLY_CI_POSTGRES_ADMIN_DSN }}
+        run: |
+          : "${REWINDLY_TEST_MYSQL_ADMIN_DSN:?}" "${REWINDLY_TEST_POSTGRES_ADMIN_DSN:?}"
+          node --test test/worker-integration.mjs
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: client
+
+      - name: Test packed ORM adapters with Jest, node:test and Vitest
+        run: bash scripts/test-adapters.sh rewindly-[0-9]*.tgz
+
+      - name: Remove owned test databases and users
+        if: always() && steps.provision.outcome != '' && steps.provision.outcome != 'skipped'
+        run: node scripts/ci-integration.mjs --cleanup
+
+      - name: Collect database service logs on failure
+        if: failure()
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          mkdir -p "$REWINDLY_CI_LOG_DIR"
+          log_status=0
+          docker logs "$MYSQL_CONTAINER" > "$REWINDLY_CI_LOG_DIR/mysql-service.log" 2>&1 || log_status=1
+          docker logs "$POSTGRES_CONTAINER" > "$REWINDLY_CI_LOG_DIR/postgres-service.log" 2>&1 || log_status=1
+          exit "$log_status"
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: js-driver-integration-logs
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
