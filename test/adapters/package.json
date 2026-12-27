@@ -2,7 +2,7 @@
   "name": "rewindly-adapter-tests",
   "private": true,
   "devDependencies": {
-    "@prisma/client": "6.19.3",
+    "@prisma/client": "7.10.1",
     "drizzle-orm": "0.45.4",
     "jest": "30.5.2",
     "mysql2": "3.27.0",
