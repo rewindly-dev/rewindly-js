@@ -28,7 +28,7 @@ export default defineConfig(
     languageOptions: { sourceType: "commonjs" },
   },
   {
-    files: ["**/*.ts"],
+    files: ["**/*.{mts,ts}"],
     extends: [tseslint.configs.recommended],
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
