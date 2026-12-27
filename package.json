@@ -62,7 +62,7 @@
     "@types/node": "^20.19.43",
     "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "4.1.12",
-    "@vitest/eslint-plugin": "1.6.12",
+    "@vitest/eslint-plugin": "1.6.29",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "mysql2": "^3.27.0",
