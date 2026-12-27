@@ -54,6 +54,7 @@ jobs:
       REWINDLY_CI_MYSQL_ADMIN_DSN: mysql://root:rewindly-ci-admin@127.0.0.1:3306/mysql
       REWINDLY_CI_POSTGRES_ADMIN_DSN: postgres://postgres:rewindly-ci-admin@127.0.0.1:5432/postgres
       REWINDLY_TEST_MYSQL_DSN: mysql://rewindly_js_test_runner:rewindly-ci-test@127.0.0.1:3306/rewindly_js_test_worker_0
+      REWINDLY_TEST_MYSQL_PUBLIC_KEY: .ci-core/mysql-public-key.pem
       REWINDLY_TEST_MYSQL_WORKER_DSN: mysql://rewindly_js_test_runner:rewindly-ci-test@127.0.0.1:3306/rewindly_js_test_worker_1
       REWINDLY_TEST_POSTGRES_DSN: postgres://rewindly_js_test_runner:rewindly-ci-test@127.0.0.1:5432/rewindly_js_test_worker_0
       REWINDLY_TEST_POSTGRES_WORKER_DSN: postgres://rewindly_js_test_runner:rewindly-ci-test@127.0.0.1:5432/rewindly_js_test_worker_1
@@ -114,6 +115,11 @@ jobs:
 
       - name: Build the JavaScript client
         run: pnpm build
+
+      - name: Read the MySQL authentication key from the service container
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: docker exec "$MYSQL_CONTAINER" cat /var/lib/mysql/public_key.pem > "$REWINDLY_TEST_MYSQL_PUBLIC_KEY"
 
       - name: Provision two dedicated databases per engine
         id: provision

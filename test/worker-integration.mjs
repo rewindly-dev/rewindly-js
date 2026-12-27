@@ -8,10 +8,11 @@ import test from "node:test";
 import pg from "pg";
 import mysql from "mysql2/promise";
 import { registerRewindly, startWorkers, workerConfig } from "../dist/index.mjs";
+import { mysqlOptions } from "./mysql-options.mjs";
 
 async function connect(engine, options) {
   if (engine === "mysql") {
-    return mysql.createConnection(options);
+    return mysql.createConnection(mysqlOptions(options));
   }
   const client = new pg.Client(
     typeof options === "string" ? { connectionString: options } : options,

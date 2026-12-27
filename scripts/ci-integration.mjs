@@ -15,6 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import mysql from "mysql2/promise";
+import { mysqlOptions } from "../test/mysql-options.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const engines = ["POSTGRES", "MYSQL"];
@@ -122,7 +123,7 @@ async function connectAdmin(engine, options) {
     await client.connect();
     return { query: (sql, values) => client.query(sql, values), end: () => client.end() };
   }
-  const client = await mysql.createConnection({ ...options, connectTimeout: 5000 });
+  const client = await mysql.createConnection({ ...mysqlOptions(options), connectTimeout: 5000 });
   return { query: (sql, values) => client.query(sql, values), end: () => client.end() };
 }
 

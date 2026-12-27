@@ -40,6 +40,10 @@ REWINDLY_TEST_POSTGRES_DSN='postgres://test_user:test_password@127.0.0.1:5432/re
 REWINDLY_TEST_MYSQL_DSN='mysql://test_user:test_password@127.0.0.1:3306/rewindly_js_test_main' pnpm test:integration
 ```
 
+For MySQL full authentication, set `REWINDLY_TEST_MYSQL_PUBLIC_KEY` to the
+path of the server's trusted PEM public key. CI reads it directly from the
+MySQL service container. The driver and worker tests use the same key.
+
 Set `REWINDLYD_PATH` if the binary is not on PATH. To also exercise two independent
 worker sessions, set `REWINDLY_TEST_POSTGRES_WORKER_DSN` or
 `REWINDLY_TEST_MYSQL_WORKER_DSN` to a second database for that engine. Unconfigured

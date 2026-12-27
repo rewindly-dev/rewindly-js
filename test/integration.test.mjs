@@ -4,6 +4,7 @@ import test from "node:test";
 import pg from "pg";
 import mysql from "mysql2/promise";
 import { Daemon, DBType, Session, withRewindly } from "../dist/index.mjs";
+import { mysqlOptions } from "./mysql-options.mjs";
 
 // Opt-in only. The caller creates two disposable, initially empty databases.
 // This script never creates/drops databases or modifies another database.
@@ -96,7 +97,11 @@ function createPool(dbType, options) {
       end: () => pool.end(),
     };
   }
-  const pool = mysql.createPool({ ...options, connectionLimit: 4, connectTimeout: 5000 });
+  const pool = mysql.createPool({
+    ...mysqlOptions(options),
+    connectionLimit: 4,
+    connectTimeout: 5000,
+  });
   return {
     query: async (sql, values) => {
       const [rows] = await pool.query(sql, values);

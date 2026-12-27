@@ -81,6 +81,11 @@ try {
 }
 ```
 
+If `mysql2` reports `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`, pass the MySQL
+server's trusted PEM public key as `serverPublicKey` in the pool options
+alongside `session.connectionOptions()`. Obtain the key directly from the
+test server or its administrator.
+
 Several connections can participate in one test. There is no single-connection
 requirement. Direct queries, prepared statements, and application transactions
 use the driver's normal behavior. Await all database work and finish open
