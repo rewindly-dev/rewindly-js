@@ -1,6 +1,16 @@
 version: 2
 updates:
   - package-ecosystem: "github-actions"
+    cooldown:
+      default-days: 1
     directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    cooldown:
+      default-days: 1
+    directories:
+      - "/"
+      - "/test/adapters"
     schedule:
       interval: "weekly"
